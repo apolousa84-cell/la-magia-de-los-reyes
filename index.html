@@ -9,81 +9,135 @@
 *{box-sizing:border-box}
 body{
  margin:0;
- font-family:Georgia,serif;
  color:white;
+ font-family:Arial,sans-serif;
  text-align:center;
- background:linear-gradient(160deg,#07152f,#142d59,#080f24);
+ background:radial-gradient(circle at top,#24477b,#09152d 65%,#050b19);
  min-height:100vh;
 }
-header{padding:35px 15px}
-h1{color:#f8d978;font-size:34px}
-p{line-height:1.7}
-.star{color:#f8d978;font-size:35px}
-main{
- max-width:480px;margin:15px auto;padding:25px;
-}
+header{padding:35px 15px 15px}
+.crown{font-size:55px}
+h1{color:#f7d77b;font-size:34px;margin:12px 0}
+.subtitle{color:#e3e9f5;line-height:1.6}
+main{max-width:470px;margin:auto;padding:15px}
 .card{
- background:#ffffff12;border:1px solid #d9b85d;
- border-radius:20px;padding:25px;
+ background:#ffffff10;
+ border:1px solid #d9b75e;
+ border-radius:22px;
+ padding:25px 20px;
  box-shadow:0 10px 35px #0005;
 }
-input{
- width:100%;padding:15px;margin:10px 0;
- border-radius:10px;border:1px solid #d9b85d;
+h2{color:#f7d77b}
+input,textarea{
+ width:100%;padding:14px;margin:9px 0;
+ border:1px solid #d9b75e;
+ border-radius:10px;
+ background:#fff;color:#17223c;
  font-size:16px;
 }
+textarea{min-height:90px}
 button{
- background:#d9b85d;color:#14213d;
- padding:15px 22px;border:0;border-radius:12px;
- font-weight:bold;font-size:16px;margin:8px;
+ background:linear-gradient(135deg,#f8df94,#c69b3e);
+ color:#17223c;border:0;border-radius:12px;
+ padding:14px 20px;font-size:16px;
+ font-weight:bold;margin:8px 0;
+ width:100%;
 }
-button:active{transform:scale(.97)}
-.gifts{font-size:55px;margin:20px}
-#result{overflow-wrap:anywhere;margin-top:20px}
-footer{padding:25px;color:#d9b85d}
+button:active{transform:scale(.98)}
+.gifts{font-size:43px;margin:20px}
+.hidden{display:none}
+.note{font-size:13px;color:#cbd5e5;line-height:1.6}
+#resultado{overflow-wrap:anywhere}
+a{color:#f7d77b}
+footer{padding:30px 10px;color:#e4c66f}
 </style>
 </head>
 <body>
+
 <header>
-<div class="star">✦ ★ ✦</div>
+<div class="crown">👑</div>
 <h1>La Magia de los Reyes Magos</h1>
-<p>Una sorpresa especial puede llegar este 6 de enero.</p>
-<div class="gifts">🎁 👑 🎁</div>
+<p class="subtitle">
+Este 6 de enero comparte alegría,<br>
+sorpresas y mensajes especiales.
+</p>
+<div class="gifts">🎁 ⭐ 🎁 ⭐ 🎁</div>
 </header>
+
 <main>
-<div class="card">
-<h2>✨ Crea tu caja de regalos ✨</h2>
-<p>Escribe tu nombre para crear tu espacio mágico.</p>
-<input id="nombre" placeholder="Tu nombre">
-<button onclick="crear()">Crear mi caja 🎁</button>
-<div id="result"></div>
-</div>
+<section class="card" id="inicio">
+<h2>✨ Crea tu caja mágica ✨</h2>
+<p>¡Prepara tu espacio para recibir sorpresas!</p>
+<input id="nombre" placeholder="Escribe tu nombre">
+<button onclick="crearCaja()">Crear mi caja 🎁</button>
+<div id="resultado"></div>
+</section>
+
+<section class="card hidden" id="caja">
+<h2>🎁 Una sorpresa especial</h2>
+<p id="saludo"></p>
+<p>Déjale un mensaje a esta persona:</p>
+<input id="remitente" placeholder="Tu nombre (opcional)">
+<textarea id="mensaje" placeholder="Escribe tu mensaje de Reyes..."></textarea>
+<button onclick="enviarMensaje()">Enviar mi mensaje ✨</button>
+<p class="note" id="aviso"></p>
+</section>
 </main>
+
 <footer>
-Melchor · Gaspar · Baltasar<br>
-La magia de compartir ❤️
+Melchor · Gaspar · Baltasar
+<p>✨ La magia está en compartir ✨</p>
 </footer>
+
 <script>
-function crear(){
+function crearCaja(){
  const nombre=document.getElementById('nombre').value.trim();
- if(!nombre){alert('Escribe tu nombre');return}
- const id=crypto.randomUUID();
- const url=location.origin+location.pathname+'?caja='+id;
- document.getElementById('result').innerHTML=
- '<h3>¡Tu caja está lista, '+nombre.replace(/[&<>"']/g,'')+'! 🎁</h3>'+
- '<p>Comparte este enlace con tus amigos:</p>'+
+ if(!nombre){alert('Escribe tu nombre primero');return}
+ const url=new URL(location.href);
+ url.searchParams.set('nombre',nombre);
+ url.searchParams.set('caja','1');
+ document.getElementById('resultado').innerHTML=
+ '<h3>¡Tu caja está preparada, '+escapar(nombre)+'! 🎉</h3>'+
+ '<p>Este es tu enlace personal:</p>'+
  '<input id="enlace" readonly>'+
- '<button onclick="copiar()">Copiar enlace</button>';
- document.getElementById('enlace').value=url;
- localStorage.setItem('caja_'+id,nombre);
+ '<button onclick="copiarEnlace()">Copiar enlace</button>'+
+ '<button onclick="compartir()">Compartir por WhatsApp</button>'+
+ '<p class="note">La recepción de mensajes se activará al conectar la base de datos.</p>';
+ document.getElementById('enlace').value=url.href;
 }
-function copiar(){
- const enlace=document.getElementById('enlace');
- enlace.select();
- navigator.clipboard.writeText(enlace.value)
- .then(()=>alert('¡Enlace copiado!'));
+function escapar(t){
+ return t.replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+function copiarEnlace(){
+ const campo=document.getElementById('enlace');
+ campo.select();
+ if(navigator.clipboard){
+ navigator.clipboard.writeText(campo.value)
+ .then(()=>alert('¡Enlace copiado!'))
+ .catch(()=>alert('Mantén presionado el enlace para copiarlo.'));
+ }else{
+ alert('Mantén presionado el enlace para copiarlo.');
+ }
+}
+function compartir(){
+ const enlace=document.getElementById('enlace').value;
+ window.open('https://wa.me/?text='+encodeURIComponent(
+ '¡Esta es mi caja de regalos de Reyes Magos! 🎁 '+enlace
+ ));
+}
+const parametros=new URLSearchParams(location.search);
+if(parametros.get('caja')==='1' && parametros.get('nombre')){
+ document.getElementById('inicio').classList.add('hidden');
+ document.getElementById('caja').classList.remove('hidden');
+ document.getElementById('saludo').textContent=
+ '¡Déjale una sorpresa a '+parametros.get('nombre')+'!';
+}
+function enviarMensaje(){
+ alert('¡Próximamente! Estamos preparando el sistema para guardar y entregar los mensajes.');
 }
 </script>
 </body>
 </html>
-
